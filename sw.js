@@ -1,4 +1,4 @@
-const CACHE_NAME = 'beetle-manager-v1';
+const CACHE_NAME = 'beetle-manager-v2.1';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
