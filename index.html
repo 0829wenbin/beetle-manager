@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>甲虫库存管理移动端 v2</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#3c763d">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="logo-container">
+                <div class="logo">
+                    <i class="fas fa-bug"></i>
+                </div>
+                <div class="title-area">
+                    <h1 class="title">甲虫库存管理</h1>
+                    <span class="brand">专业的甲虫繁育助手</span>
+                </div>
+            </div>
+            
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-title"><i class="fas fa-box"></i> 总库存</div>
+                    <div class="stat-value" id="total-count">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-title"><i class="fas fa-yen-sign"></i> 总价值</div>
+                    <div class="stat-value" id="total-value">¥0.00</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-title"><i class="fas fa-exclamation-circle"></i> 需换土</div>
+                    <div class="stat-value" id="need-change" style="color: #ff9800;">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-title"><i class="fas fa-chart-line"></i> 总销售</div>
+                    <div class="stat-value" id="total-sales">¥0.00</div>
+                </div>
+            </div>
+        </header>
+        
+        <div class="tabs-container">
+            <div class="tabs">
+                <button class="tab active" data-tab="inventory">
+                    <i class="fas fa-list"></i> 库存
+                </button>
+                <button class="tab" data-tab="sales">
+                    <i class="fas fa-shopping-cart"></i> 销售
+                </button>
+                <button class="tab" data-tab="reminders">
+                    <i class="fas fa-bell"></i> 提醒
+                </button>
+                <button class="tab" data-tab="settings">
+                    <i class="fas fa-cog"></i> 管理
+                </button>
+            </div>
+        </div>
+        
+        <div class="content">
+            <!-- 库存标签页 -->
+            <div id="inventory-tab" class="tab-content active">
+                <div class="card">
+                    <h3 class="card-title">
+                        <i class="fas fa-plus"></i> 添加新项目
+                    </h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="item-name"><i class="fas fa-tag"></i> 品名</label>
+                            <input type="text" id="item-name" placeholder="例如：长戟大兜虫">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="item-subcategory"><i class="fas fa-filter"></i> 子分类 (可选)</label>
+                            <input type="text" id="item-subcategory" placeholder="例如：D.h.h, 产地等">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="item-size"><i class="fas fa-ruler"></i> 尺寸 (mm)</label>
+                            <input type="text" id="item-size" placeholder="例如：L3, 145mm">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="item-gender"><i class="fas fa-venus-mars"></i> 性别/阶段</label>
+                            <select id="item-gender">
+                                <option value="" disabled selected>选择性别/阶段</option>
+                                <option value="公">公 (成虫)</option>
+                                <option value="母">母 (成虫)</option>
+                                <option value="幼虫">幼虫</option>
+                                <option value="蛹">蛹</option>
+                                <option value="未知">未知 (幼虫)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="item-quantity"><i class="fas fa-hashtag"></i> 数量</label>
+                            <input type="number" id="item-quantity" min="1" value="1">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="item-price"><i class="fas fa-yen-sign"></i> 单价 (¥)</label>
+                            <input type="number" id="item-price" min="0" step="0.01" placeholder="0.00">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="item-change-date">
+                                <i class="fas fa-calendar-alt"></i> 最近换土/生产日期
+                                <span id="auto-fill-date" style="font-size: 0.75rem; color: var(--secondary-color); margin-left: auto; cursor: pointer; text-decoration: underline;">今天</span>
+                            </label>
+                            <input type="date" id="item-change-date">
+                            <div class="input-hint">幼虫/蛹必填，成虫选填</div>
+                        </div>
+                    </div>
+                    
+                    <div class="button-group">
+                        <button id="add-item" class="btn-primary">
+                            <i class="fas fa-plus-circle"></i> 添加到库存
+                        </button>
+                        <button id="clear-form" class="btn-secondary">
+                            <i class="fas fa-eraser"></i> 清空表单
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3 class="card-title">
+                        <i class="fas fa-boxes"></i> 库存列表
+                    </h3>
+                    <div id="inventory-list" class="inventory-list">
+                        <!-- 库存项目将在这里动态生成 -->
+                    </div>
+                    <div id="empty-inventory" class="empty-state" style="display: none;">
+                        <i class="fas fa-box-open"></i>
+                        <p>库存为空，请添加项目</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 销售标签页 -->
+            <div id="sales-tab" class="tab-content">
+                <div class="stats" style="margin-bottom: 20px;">
+                    <div class="stat-card" style="grid-column: span 2; background: linear-gradient(135deg, #673ab7, #512da8); color: white;">
+                        <div class="stat-title" style="color: rgba(255,255,255,0.8);"><i class="fas fa-chart-pie"></i> 总销售额</div>
+                        <div class="stat-value" id="sales-total-display">统计中...</div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3 class="card-title" style="color: #673ab7; border-bottom-color: #ede7f6;">
+                        <i class="fas fa-history" style="color: #673ab7; background-color: rgba(103, 58, 183, 0.1);"></i> 销售记录
+                    </h3>
+                    <div id="sales-list" class="inventory-list">
+                        <!-- 销售记录将在这里动态生成 -->
+                    </div>
+                    <div id="empty-sales" class="empty-state" style="display: none;">
+                        <i class="fas fa-shopping-basket"></i>
+                        <p>暂无销售记录</p>
+                    </div>
+                    
+                    <div style="margin-top: 20px; border-top: 1px solid #f0f0f0; padding-top: 15px;">
+                        <button id="clear-sales" class="btn-danger" style="width: 100%;">
+                            <i class="fas fa-trash-alt"></i> 清空所有销售记录
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 提醒标签页 -->
+            <div id="reminders-tab" class="tab-content">
+                <div class="card">
+                    <h3 class="card-title" style="color: #ff9800; border-bottom-color: #fff3e0;">
+                        <i class="fas fa-bell" style="color: #ff9800; background-color: rgba(255, 152, 0, 0.1);"></i> 换土提醒
+                    </h3>
+                    <div id="reminders-list" class="inventory-list">
+                        <!-- 提醒项目将在这里动态生成 -->
+                    </div>
+                    <div id="empty-reminders" class="empty-state" style="display: none;">
+                        <i class="fas fa-check-circle"></i>
+                        <p>没有即将需要换土的项目</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 设置标签页 -->
+            <div id="settings-tab" class="tab-content">
+                <div class="card">
+                    <h3 class="card-title">
+                        <i class="fas fa-database"></i> 数据管理
+                    </h3>
+                    <p style="margin-bottom: 20px; color: var(--text-light);">
+                        数据保存在您的设备浏览器中。建议定期导出备份，以免数据丢失。
+                    </p>
+                    
+                    <div class="button-group" style="flex-direction: column;">
+                        <button id="save-local" class="btn-primary">
+                            <i class="fas fa-save"></i> 保存数据到本地存储
+                        </button>
+                        <button id="load-local" class="btn-info">
+                            <i class="fas fa-sync"></i> 从本地存储加载数据
+                        </button>
+                        <button id="export-json" class="btn-secondary">
+                            <i class="fas fa-file-export"></i> 导出备份 (JSON)
+                        </button>
+                        <button id="import-json" class="btn-warning">
+                            <i class="fas fa-file-import"></i> 导入备份 (JSON)
+                        </button>
+                        <button id="clear-data" class="btn-danger">
+                            <i class="fas fa-trash-alt"></i> 清空所有数据
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3 class="card-title">
+                        <i class="fas fa-info-circle"></i> 关于应用
+                    </h3>
+                    <p><strong>甲虫库存管理移动端 v2.0</strong></p>
+                    <p style="margin-top: 10px; color: var(--text-light);">
+                        专为甲虫爱好者设计的轻量级管理工具。支持库存管理、换土提醒、销售记录和数据备份。
+                    </p>
+                    <p style="margin-top: 10px; color: var(--text-light);">
+                        &copy; <span id="current-year">2023</span> All Rights Reserved.
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <footer class="footer">
+            <p>甲虫库存管理系统 &copy; <span id="footer-year"></span></p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        // PWA Service Worker Registration
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then(registration => {
+                        console.log('ServiceWorker registration successful with scope: ', registration.scope);
+                    })
+                    .catch(err => {
+                        console.log('ServiceWorker registration failed: ', err);
+                    });
+            });
+        }
+        
+        // Update footer year
+        document.getElementById('footer-year').textContent = new Date().getFullYear();
+    </script>
+</body>
+</html>
